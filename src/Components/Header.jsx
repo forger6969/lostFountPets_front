@@ -3,11 +3,14 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import CreatePostModal from './CreatePostModal';
 
 const Header = ({ user }) => {
-  if (!user) return null;
 
-  const [isHover, setHover] = useState(false);
+   const [isHover, setHover] = useState(false);
   const [postModal , setModal] = useState(false)
   const navigate = useNavigate()
+
+  if (!user) return null;
+
+ 
 
   const avatarUrl = user.authProvider === 'google'
     ? user.avatar

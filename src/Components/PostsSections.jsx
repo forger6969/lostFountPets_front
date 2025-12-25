@@ -15,7 +15,7 @@ const PostsSections = ({ postsData }) => {
           {/* Фото */}
           {post.photos && post.photos.length > 0 ? (
             <img
-              src={`http://localhost:3000${post.photos[0]}`}
+              src={`${post.photos[0]}`}
               alt={post.name}
               className="w-full h-48 object-cover"
             />
@@ -54,7 +54,7 @@ const PostsSections = ({ postsData }) => {
 
             {/* Контакты */}
             <div className="text-sm text-gray-700 mt-auto">
-              <p className="font-medium">{post.userId.name}</p>
+              <p className="font-medium"></p>
               <p>{post.contactInfo.phone}</p>
             </div>
 

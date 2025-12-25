@@ -32,12 +32,11 @@ get()
       
 <Header user={user}/>
      
-{posts &&
-      <PostsSections postsData={posts}/>
-}
+
 
 <Routes>
-    <Route path='/home/details/:id' element={<PostDetails/>}/>
+    <Route index element={<PostsSections postsData={posts}/>}/>
+    <Route path='details/:id' element={<PostDetails/>}/>
     
 </Routes>
 

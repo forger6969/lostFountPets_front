@@ -5,16 +5,8 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-// Исправляем стандартную иконку маркера для Leaflet
+// Убираем стандартную иконку
 delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-  iconUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-  shadowUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-});
 
 const PostDetails = () => {
   const { id } = useParams();
@@ -24,7 +16,7 @@ const PostDetails = () => {
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const res = await axios.get(`http://localhost:3000/api/posts/${id}`);
+        const res = await axios.get(`${import.meta.env.VITE_API}/api/posts/${id}`);
         setPost(res.data);
       } catch (err) {
         console.error(err);
@@ -32,14 +24,66 @@ const PostDetails = () => {
         setLoading(false);
       }
     };
-
     fetchPost();
   }, [id]);
 
   if (loading) return <p className="text-center mt-10 text-gray-500">Загрузка...</p>;
   if (!post) return <p className="text-center mt-10 text-red-500">Пост не найден</p>;
 
-  const { userId, photos, type, status, animalType, name, breed, color, age, gender, description, date, location, contactInfo } = post;
+  const {
+    userId,
+    photos,
+    type,
+    status,
+    animalType,
+    name,
+    breed,
+    color,
+    age,
+    gender,
+    description,
+    date,
+    location,
+    contactInfo
+  } = post;
+
+  // Кастомная метка с фото
+  const petIcon = L.divIcon({
+    className: 'custom-pet-marker',
+    html: `
+      <div style="display:flex;flex-direction:column;align-items:center">
+        ${
+          photos && photos.length > 0
+            ? `<img src="${import.meta.env.VITE_API}${photos[0]}" style="
+                width:50px;
+                height:50px;
+                border-radius:50%;
+                border:2px solid white;
+                object-fit:cover;
+                margin-bottom:-10px;
+                box-shadow:0 0 5px rgba(0,0,0,0.5);
+              "/>`
+            : `<div style="
+                width:50px;
+                height:50px;
+                background:#ccc;
+                border-radius:50%;
+                margin-bottom:-10px;
+              "></div>`
+        }
+        <div style="
+          width:20px;
+          height:20px;
+          background:${type === 'lost' ? 'red' : 'green'};
+          clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+          box-shadow:0 0 3px rgba(0,0,0,0.5);
+        "></div>
+      </div>
+    `,
+    iconSize: [50, 70],
+    iconAnchor: [25, 70],
+    popupAnchor: [0, -75],
+  });
 
   return (
     <div className="max-w-5xl mx-auto p-6">
@@ -51,7 +95,7 @@ const PostDetails = () => {
         <div className="lg:w-1/2 bg-gray-100 rounded-lg overflow-hidden shadow-md">
           {photos && photos.length > 0 ? (
             <img
-              src={`http://localhost:3000${photos[0]}`}
+              src={`${import.meta.env.VITE_API}${photos[0]}`}
               alt={name}
               className="w-full h-96 object-cover"
             />
@@ -88,8 +132,8 @@ const PostDetails = () => {
           {/* Контакты */}
           <div className="mt-4 p-4 bg-gray-50 rounded-lg shadow-inner">
             <h3 className="font-semibold text-gray-700 mb-2">Контактная информация</h3>
-            <p className="text-gray-600">{userId.name}</p>
-            <p className="text-gray-600">{contactInfo.phone}</p>
+            {userId?.name && <p className="text-gray-600">{userId.name}</p>}
+            <p className="text-gray-600">{contactInfo?.phone}</p>
           </div>
         </div>
       </div>
@@ -100,12 +144,20 @@ const PostDetails = () => {
           <h3 className="text-lg font-semibold text-green-800 mb-2">Локация</h3>
           <MapContainer
             center={[location.coordinates.coordinates[1], location.coordinates.coordinates[0]]}
-            zoom={14}
-            scrollWheelZoom={false}
+            zoom={15}
+            scrollWheelZoom={true}
             className="w-full h-64 rounded-lg"
           >
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            <Marker position={[location.coordinates.coordinates[1], location.coordinates.coordinates[0]]}>
+            <TileLayer
+              url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+              subdomains="abcd"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
+            />
+
+            <Marker
+              position={[location.coordinates.coordinates[1], location.coordinates.coordinates[0]]}
+              icon={petIcon}
+            >
               <Popup>
                 {name || 'Питомец'} — {type === 'lost' ? 'Потерян' : 'Найден'} здесь
               </Popup>

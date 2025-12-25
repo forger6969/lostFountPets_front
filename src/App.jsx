@@ -16,7 +16,7 @@ const App = () => {
       <Routes>
 
 <Route path={'/'} element={<AuthPage/>}/>
-<Route path={'/home'} element={<Home/>}/>
+<Route path={'/home/*'} element={<Home/>}/>
 
       </Routes>
 
